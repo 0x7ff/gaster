@@ -140,10 +140,11 @@ typedef struct {
 	uint32_t sz;
 } transfer_ret_t;
 
-extern uint8_t payload_A9_bin[], payload_notA9_bin[], payload_notA9_armv7_bin[], payload_handle_checkm8_request_bin[], payload_handle_checkm8_request_armv7_bin[];
-extern unsigned payload_A9_bin_len, payload_notA9_bin_len, payload_notA9_armv7_bin_len, payload_handle_checkm8_request_bin_len, payload_handle_checkm8_request_armv7_bin_len;
+extern uint8_t payload_A9_bin[], payload_A7_bin[], payload_notA9_bin[], payload_notA9_armv7_bin[], payload_handle_checkm8_request_bin[], payload_handle_checkm8_request_armv7_bin[];
+extern unsigned payload_A9_bin_len, payload_A7_bin_len, payload_notA9_bin_len, payload_notA9_armv7_bin_len, payload_handle_checkm8_request_bin_len, payload_handle_checkm8_request_armv7_bin_len;
 
 #include "payload_A9.h"
+#include "payload_A7.h"
 #include "payload_notA9.h"
 #include "payload_notA9_armv7.h"
 #include "payload_handle_checkm8_request.h"
@@ -1047,7 +1048,15 @@ checkm8_stage_patch(const usb_handle_t *handle) {
 			payload = NULL;
 			payload_sz = 0;
 		}
-	} else if(cpid == 0x8960 || cpid == 0x7001 || cpid == 0x7000 || cpid == 0x8001 || cpid == 0x8010 || cpid == 0x8011 || cpid == 0x8015 || cpid == 0x8012) {
+	} else if(cpid == 0x8960) {
+		if(payload_A7_bin_len > sizeof(notA9)) {
+			payload = payload_A7_bin;
+			payload_sz = payload_A7_bin_len - sizeof(notA9);
+		} else {
+			payload = NULL;
+			payload_sz = 0;
+		}
+	} else if(cpid == 0x7001 || cpid == 0x7000 || cpid == 0x8001 || cpid == 0x8010 || cpid == 0x8011 || cpid == 0x8015 || cpid == 0x8012) {
 		if(payload_notA9_bin_len > sizeof(notA9)) {
 			payload = payload_notA9_bin;
 			payload_sz = payload_notA9_bin_len - sizeof(notA9);
